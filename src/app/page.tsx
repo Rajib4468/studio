@@ -6,11 +6,13 @@ import { FileViewer } from '@/components/file-gazer/FileViewer';
 import { Toolbar } from '@/components/file-gazer/Toolbar';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [showUnsupportedFileAlert, setShowUnsupportedFileAlert] = useState(false);
+  const { toast } = useToast();
 
   const handleFileSelect = (selectedFile: File) => {
     setFile(selectedFile);
@@ -34,6 +36,31 @@ export default function Home() {
 
   const handleZoomOut = () => {
     setZoomLevel((prev) => Math.max(prev - 0.1, 0.5));
+  };
+
+  const handleShare = async () => {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: file.name,
+          text: `Check out this file: ${file.name}`,
+        });
+      } catch (error) {
+        console.error('Error sharing file:', error);
+        toast({
+            variant: "destructive",
+            title: "Error sharing file",
+            description: "There was an error trying to share your file.",
+        });
+      }
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Sharing not supported",
+            description: "Your browser does not support sharing files.",
+        });
+    }
   };
   
   const PageHeader = () => (
@@ -75,6 +102,7 @@ export default function Home() {
             onZoomIn={handleZoomIn}
             onZoomOut={handleZoomOut}
             onReset={handleReset}
+            onShare={handleShare}
           />
         </>
       )}
