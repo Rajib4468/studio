@@ -21,7 +21,7 @@ export function FileViewer({ file, zoomLevel }: FileViewerProps) {
     setIsLoading(true);
     const extension = file.name.split('.').pop()?.toLowerCase();
     
-    // Simulate loading time
+    // Simulate loading time for transitions
     const timer = setTimeout(() => {
         if (extension === 'pdf') {
             setFileType('pdf');
@@ -33,21 +33,23 @@ export function FileViewer({ file, zoomLevel }: FileViewerProps) {
             setFileType(null);
         }
         setIsLoading(false);
-    }, 750); // 750ms delay for animation
+    }, 500);
 
     return () => clearTimeout(timer);
   }, [file]);
 
   const renderViewer = () => {
+    if (!file) return null;
+
     switch (fileType) {
       case 'pdf':
-        return <PdfViewer />;
+        return <PdfViewer file={file} />;
       case 'docx':
-        return <DocxViewer />;
+        return <DocxViewer file={file} />;
       case 'xlsx':
-        return <XlsxViewer />;
+        return <XlsxViewer file={file} />;
       default:
-        return <p>Unsupported file type.</p>;
+        return null;
     }
   };
   
@@ -67,7 +69,7 @@ export function FileViewer({ file, zoomLevel }: FileViewerProps) {
 
   return (
     <div
-      className="transform transition-transform duration-300 ease-in-out origin-center animate-in fade-in-0 zoom-in-95"
+      className="transform transition-transform duration-300 ease-in-out origin-center animate-in fade-in-0 zoom-in-95 w-full h-full flex justify-center items-start"
       style={{ transform: `scale(${zoomLevel})` }}
     >
       {renderViewer()}

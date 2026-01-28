@@ -1,32 +1,53 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useState } from 'react';
+import mammoth from 'mammoth';
+import { Skeleton } from "@/components/ui/skeleton";
 
-export function DocxViewer() {
+interface DocxViewerProps {
+    file: File;
+}
+
+export function DocxViewer({ file }: DocxViewerProps) {
+  const [html, setHtml] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (file) {
+      setIsLoading(true);
+      const reader = new FileReader();
+      reader.onloadend = (e) => {
+        const arrayBuffer = e.target?.result as ArrayBuffer;
+        if (arrayBuffer) {
+          mammoth.convertToHtml({ arrayBuffer })
+            .then((result) => {
+              setHtml(result.value);
+              setIsLoading(false);
+            })
+            .catch((error) => {
+              console.error("Error converting docx to html", error);
+              setHtml("<p>Could not display this document.</p>");
+              setIsLoading(false);
+            });
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+  }, [file]);
+  
   return (
     <Card className="w-full max-w-4xl shadow-lg">
-      <CardContent className="p-12 space-y-6 leading-relaxed">
-        <h1 className="text-3xl font-bold font-headline border-b pb-2 mb-4">
-          Sample Word Document
-        </h1>
-        <p>
-          This is a simulation of a DOCX file viewer. The actual content of your file would be
-          rendered here, preserving basic formatting like paragraphs, headings, and lists.
-        </p>
-        <h2 className="text-2xl font-bold font-headline pt-4">A Section Heading</h2>
-        <p>
-          Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada.
-          Nullam ac erat ante. Pellentesque sed nisi sit amet velit consectetur rhoncus.
-        </p>
-        <ul className="list-disc pl-6 space-y-2">
-          <li>This is a list item.</li>
-          <li>Another list item to show formatting.</li>
-          <li>And a third one for good measure.</li>
-        </ul>
-        <p>
-          The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy
-          dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the
-          lazy dog.
-        </p>
-      </CardContent>
+        <CardContent className="p-12 leading-relaxed">
+            {isLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-1/2" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+              </div>
+            ) : (
+              <div className="docx-content" dangerouslySetInnerHTML={{ __html: html }} />
+            )}
+        </CardContent>
     </Card>
   );
 }
